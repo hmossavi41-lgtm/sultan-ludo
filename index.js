@@ -13,25 +13,43 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 
+const COLORS = ["red", "blue", "yellow", "green"];
+const TRACK_LENGTH = 52;
+const FINISH_STEP = 57;
+const START_STEPS = {
+  red: 0,
+  blue: 13,
+  yellow: 26,
+  green: 39
+};
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", (_, res) => {
   res.json({ status: "ok", game: "Sultan Ludo" });
 });
 
-const COLORS = ["red", "blue", "yellow", "green"];
-
 function safeName(value) {
   return String(value || "بازیکن").trim().slice(0, 20) || "بازیکن";
+}
+
+function makePlayer(id, name, color) {
+  return {
+    id,
+    name: safeName(name),
+    color,
+    pawns: [-1, -1, -1, -1]
+  };
 }
 
 function roomView(room) {
   return {
     id: room.id,
-    players: room.players.map(p => ({
-      id: p.id,
-      name: p.name,
-      color: p.color
+    players: room.players.map(player => ({
+      id: player.id,
+      name: player.name,
+      color: player.color,
+      pawns: [...player.pawns]
     })),
     started: room.started,
     turn: room.turn,
@@ -42,6 +60,10 @@ function roomView(room) {
 
 function sendRoom(room) {
   io.to(room.id).emit("roomUpdate", roomView(room));
+}
+
+function sendError(callback, message) {
+  callback({ ok: false, error: message });
 }
 
 function leaveRoom(socket) {
@@ -64,10 +86,40 @@ function leaveRoom(socket) {
     return;
   }
 
-  if (room.turn >= room.players.length) room.turn = 0;
-  if (room.players.length < 2) room.started = false;
+  if (room.turn >= room.players.length) {
+    room.turn = 0;
+  }
+
+  if (room.players.length < 2) {
+    room.started = false;
+    room.dice = null;
+  }
 
   sendRoom(room);
+}
+
+function currentPlayer(room) {
+  return room.players[room.turn];
+}
+
+function hasWon(player) {
+  return player.pawns.every(step => step === FINISH_STEP);
+}
+
+function canMovePawn(player, pawnIndex, dice) {
+  const step = player.pawns[pawnIndex];
+
+  if (step === FINISH_STEP) return false;
+  if (step === -1) return dice === 6;
+
+  return step + dice <= FINISH_STEP;
+}
+
+function advanceTurn(room) {
+  room.dice = null;
+  room.turn = (room.turn + 1) % room.players.length;
+  sendRoom(room);
+  io.to(room.id).emit("turnChanged", roomView(room));
 }
 
 io.on("connection", socket => {
@@ -81,11 +133,7 @@ io.on("connection", socket => {
 
     const room = {
       id,
-      players: [{
-        id: socket.id,
-        name: safeName(name),
-        color: COLORS[0]
-      }],
+      players: [makePlayer(socket.id, name, COLORS[0])],
       started: false,
       turn: 0,
       dice: null,
@@ -103,17 +151,15 @@ io.on("connection", socket => {
     const id = String(roomId || "").trim().toUpperCase();
     const room = rooms.get(id);
 
-    if (!room) return callback({ ok: false, error: "اتاق پیدا نشد." });
-    if (room.started) return callback({ ok: false, error: "بازی شروع شده است." });
-    if (room.players.length >= 4) return callback({ ok: false, error: "اتاق پر است." });
+    if (!room) return sendError(callback, "اتاق پیدا نشد.");
+    if (room.started) return sendError(callback, "بازی شروع شده است.");
+    if (room.players.length >= 4) return sendError(callback, "اتاق پر است.");
 
     leaveRoom(socket);
 
-    room.players.push({
-      id: socket.id,
-      name: safeName(name),
-      color: COLORS[room.players.length]
-    });
+    room.players.push(
+      makePlayer(socket.id, name, COLORS[room.players.length])
+    );
 
     socket.join(id);
     socket.data.roomId = id;
@@ -125,18 +171,22 @@ io.on("connection", socket => {
   socket.on("startGame", ({ roomId } = {}, callback = () => {}) => {
     const room = rooms.get(String(roomId || "").toUpperCase());
 
-    if (!room) return callback({ ok: false, error: "اتاق پیدا نشد." });
+    if (!room) return sendError(callback, "اتاق پیدا نشد.");
     if (room.players[0]?.id !== socket.id) {
-      return callback({ ok: false, error: "فقط سازنده اتاق می‌تواند شروع کند." });
+      return sendError(callback, "فقط سازنده اتاق می‌تواند شروع کند.");
     }
     if (room.players.length < 2) {
-      return callback({ ok: false, error: "حداقل دو بازیکن لازم است." });
+      return sendError(callback, "حداقل دو بازیکن لازم است.");
     }
 
     room.started = true;
     room.turn = 0;
     room.dice = null;
     room.winner = null;
+
+    for (const player of room.players) {
+      player.pawns = [-1, -1, -1, -1];
+    }
 
     io.to(room.id).emit("gameStarted", roomView(room));
     callback({ ok: true });
@@ -146,13 +196,13 @@ io.on("connection", socket => {
     const room = rooms.get(String(roomId || "").toUpperCase());
 
     if (!room || !room.started) {
-      return callback({ ok: false, error: "بازی شروع نشده است." });
+      return sendError(callback, "بازی شروع نشده است.");
     }
-    if (room.players[room.turn]?.id !== socket.id) {
-      return callback({ ok: false, error: "نوبت شما نیست." });
+    if (currentPlayer(room)?.id !== socket.id) {
+      return sendError(callback, "نوبت شما نیست.");
     }
     if (room.dice !== null) {
-      return callback({ ok: false, error: "ابتدا نوبت قبلی را تمام کن." });
+      return sendError(callback, "این نوبت قبلاً تاس انداخته شده است.");
     }
 
     room.dice = crypto.randomInt(1, 7);
@@ -165,24 +215,120 @@ io.on("connection", socket => {
     callback({ ok: true, value: room.dice });
   });
 
-  socket.on("finishTurn", ({ roomId } = {}, callback = () => {}) => {
+  socket.on("movePawn", ({ roomId, pawnIndex } = {}, callback = () => {}) => {
     const room = rooms.get(String(roomId || "").toUpperCase());
 
-    if (!room || !room.started || room.dice === null) {
-      return callback({ ok: false, error: "اول باید تاس بیندازی." });
-    }
-    if (room.players[room.turn]?.id !== socket.id) {
-      return callback({ ok: false, error: "نوبت شما نیست." });
+    if (!room || !room.started) {
+      return sendError(callback, "بازی شروع نشده است.");
     }
 
-    if (room.dice !== 6) {
+    const player = currentPlayer(room);
+
+    if (!player || player.id !== socket.id) {
+      return sendError(callback, "نوبت شما نیست.");
+    }
+
+    if (room.dice === null) {
+      return sendError(callback, "اول باید تاس بیندازی.");
+    }
+
+    if (!Number.isInteger(pawnIndex) || pawnIndex < 0 || pawnIndex > 3) {
+      return sendError(callback, "شماره مهره معتبر نیست.");
+    }
+
+    if (!canMovePawn(player, pawnIndex, room.dice)) {
+      return sendError(callback, "این مهره با عدد تاس قابل حرکت نیست.");
+    }
+
+    const dice = room.dice;
+
+    if (player.pawns[pawnIndex] === -1) {
+      player.pawns[pawnIndex] = 0;
+    } else {
+      player.pawns[pawnIndex] += dice;
+    }
+
+    const movedPawn = player.pawns[pawnIndex];
+
+    if (movedPawn < TRACK_LENGTH) {
+      const absolutePosition =
+        (START_STEPS[player.color] + movedPawn) % TRACK_LENGTH;
+
+      for (const opponent of room.players) {
+        if (opponent.id === player.id) continue;
+
+        opponent.pawns = opponent.pawns.map(step => {
+          if (step < 0 || step >= TRACK_LENGTH) return step;
+
+          const opponentPosition =
+            (START_STEPS[opponent.color] + step) % TRACK_LENGTH;
+
+          if (opponentPosition === absolutePosition) {
+            return -1;
+          }
+
+          return step;
+        });
+      }
+    }
+
+    if (hasWon(player)) {
+      room.winner = player.name;
+      room.started = false;
+      room.dice = null;
+
+      io.to(room.id).emit("gameOver", {
+        winner: player.name,
+        room: roomView(room)
+      });
+
+      callback({ ok: true, winner: player.name });
+      sendRoom(room);
+      return;
+    }
+
+    if (dice !== 6) {
       room.turn = (room.turn + 1) % room.players.length;
     }
 
     room.dice = null;
     sendRoom(room);
-    io.to(room.id).emit("turnChanged", roomView(room));
 
+    callback({ ok: true });
+  });
+
+  socket.on("finishTurn", ({ roomId } = {}, callback = () => {}) => {
+    const room = rooms.get(String(roomId || "").toUpperCase());
+
+    if (!room || !room.started) {
+      return sendError(callback, "بازی شروع نشده است.");
+    }
+
+    if (currentPlayer(room)?.id !== socket.id) {
+      return sendError(callback, "نوبت شما نیست.");
+    }
+
+    if (room.dice === null) {
+      return sendError(callback, "اول باید تاس بیندازی.");
+    }
+
+    const player = currentPlayer(room);
+    const hasPossibleMove = player.pawns.some((_, index) =>
+      canMovePawn(player, index, room.dice)
+    );
+
+    if (hasPossibleMove) {
+      return sendError(callback, "هنوز می‌توانی یک مهره حرکت بدهی.");
+    }
+
+    const rolledSix = room.dice === 6;
+    room.dice = null;
+
+    if (!rolledSix) {
+      room.turn = (room.turn + 1) % room.players.length;
+    }
+
+    sendRoom(room);
     callback({ ok: true });
   });
 
