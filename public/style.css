@@ -5,107 +5,151 @@
 :root {
   font-family: Tahoma, Arial, sans-serif;
   color: #fff;
-  background: #171025;
+  background: #061b55;
+  --gold: #ffd45b;
+  --gold-dark: #a96a12;
+  --navy: #071b50;
+  --blue: #0878ff;
+  --red: #f32936;
+  --green: #08bd47;
+  --yellow: #ffbd08;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top, #392451, #171025 65%);
+  background:
+    radial-gradient(ellipse at 50% 20%, #1765c9 0%, transparent 48%),
+    radial-gradient(ellipse at bottom, #062c78, #06133d 75%);
 }
 
 button, input {
   font: inherit;
 }
 
+button {
+  cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+
+button:active:not(:disabled) {
+  transform: scale(.96);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 .app {
-  width: min(100% - 24px, 520px);
+  width: min(100% - 18px, 560px);
   margin: auto;
-  padding: 20px 0;
+  padding: 14px 0 25px;
 }
 
 .header {
   text-align: center;
-  padding: 15px 0 22px;
+  padding: 16px 8px 24px;
+  position: relative;
 }
 
 .crown {
-  font-size: 55px;
+  font-size: 58px;
+  filter: drop-shadow(0 5px 5px #0008);
 }
 
 .header h1 {
-  margin: 5px 0;
-  color: #f5c85b;
-  font-size: 36px;
+  margin: 0;
+  color: #ffdf73;
+  font-size: clamp(30px, 8vw, 43px);
+  font-weight: 1000;
+  text-shadow:
+    0 3px #a95b0c,
+    0 6px 0 #572d10,
+    0 9px 15px #0009;
 }
 
 .header p {
-  margin: 5px;
-  color: #b9a7ce;
-  letter-spacing: 5px;
+  margin: 9px 0 0;
+  color: #d7eaff;
+  letter-spacing: 3px;
   font-size: 12px;
 }
 
-.welcome, .profile, .menu, .panel {
-  background: #251b35;
-  border: 1px solid #49345f;
-  border-radius: 18px;
+.welcome,
+.profile,
+.menu,
+.panel {
+  background: linear-gradient(145deg, #123b83, #071b4d);
+  border: 2px solid #d6a53c;
+  border-radius: 22px;
   padding: 18px;
   margin-bottom: 15px;
-  box-shadow: 0 10px 30px #0003;
+  box-shadow:
+    0 7px 0 #04102e,
+    0 12px 25px #0007,
+    inset 0 1px 2px #ffffff35;
 }
 
 .welcome {
   text-align: center;
 }
 
-.welcome h2, .panel h2 {
-  color: #f5c85b;
+.welcome h2,
+.panel h2 {
+  color: var(--gold);
+  text-shadow: 0 2px 4px #0008;
 }
 
-.welcome p, #roomStatus, #gameMessage {
-  color: #c8bdd5;
+.welcome p,
+#roomStatus,
+#gameMessage {
+  color: #d7e7ff;
   font-size: 14px;
 }
 
 .profile label {
   display: block;
   margin-bottom: 10px;
+  color: #ffe28a;
 }
 
 input {
   width: 100%;
   padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #624b79;
-  background: #171025;
+  border-radius: 14px;
+  border: 2px solid #557fca;
+  background: #061a49;
   color: white;
   outline: none;
 }
 
 input:focus {
-  border-color: #f5c85b;
+  border-color: var(--gold);
+  box-shadow: 0 0 12px #ffd45b66;
 }
 
 button {
-  border: 0;
-  border-radius: 12px;
+  border: 2px solid #e8bb53;
+  border-radius: 15px;
   padding: 13px;
   color: white;
-  background: #49345f;
-  cursor: pointer;
+  background: linear-gradient(145deg, #245db0, #102d68);
+  box-shadow: 0 4px 0 #061638;
 }
 
 button:disabled {
   opacity: .45;
-  cursor: not-allowed;
 }
 
 button.primary {
   width: 100%;
-  color: #291b08;
-  font-weight: bold;
-  background: linear-gradient(135deg, #ffe18a, #d99b2b);
+  color: #382000;
+  font-weight: 900;
+  font-size: 17px;
+  background: linear-gradient(135deg, #fff08c, #ffbd24 55%, #e68a08);
+  border: 2px solid #fff0a8;
+  box-shadow: 0 5px 0 #99500a, 0 8px 15px #0006;
 }
 
 .join {
@@ -116,7 +160,7 @@ button.primary {
 
 .join button {
   white-space: nowrap;
-  background: #65458a;
+  background: linear-gradient(145deg, #287fe0, #10428c);
 }
 
 .hidden {
@@ -129,218 +173,410 @@ button.primary {
 
 .room-code {
   text-align: center;
-  padding: 14px;
-  background: #171025;
-  border-radius: 12px;
+  padding: 15px;
+  background: #061943;
+  border: 1px solid #e9bd57;
+  border-radius: 15px;
+  color: #fff;
 }
 
 .room-code strong {
-  color: #f5c85b;
-  font-size: 22px;
-  letter-spacing: 3px;
+  color: #ffdf72;
+  font-size: 24px;
+  letter-spacing: 4px;
+  text-shadow: 0 2px 5px #0008;
 }
 
 #players {
   display: grid;
-  gap: 8px;
+  gap: 9px;
   margin: 15px 0;
 }
 
 .player {
-  padding: 12px;
-  border-radius: 10px;
-  background: #342544;
+  padding: 13px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #174b91, #0b265d);
+  border: 1px solid #4779c0;
+  box-shadow: inset 0 1px 3px #ffffff20;
 }
 
 #startBtn {
   margin-top: 8px;
 }
 
+#gamePanel {
+  padding: 14px;
+  background: linear-gradient(160deg, #09265e, #061538);
+  border: 2px solid #e7b947;
+  border-radius: 23px;
+  box-shadow: 0 8px 0 #03102c, 0 15px 30px #0008;
+}
+
+#gamePanel h2 {
+  color: #ffdc72;
+  text-align: center;
+  font-size: 24px;
+  text-shadow: 0 2px 5px #0008;
+}
+
+#turnInfo {
+  color: #fff0a8;
+  text-align: center;
+  font-weight: bold;
+  margin: 10px 0 15px;
+}
+
+/* صفحه بازی */
+
 .board.real-board {
   width: 100%;
   aspect-ratio: 1;
   display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  grid-template-rows: repeat(15, 1fr);
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  grid-template-rows: repeat(15, minmax(0, 1fr));
   gap: 1px;
-  padding: 4px;
-  background: #3b2b46;
-  border: 5px solid #c69b48;
-  border-radius: 12px;
+  padding: 7px;
+  background: linear-gradient(135deg, #ffe58a, #a96713, #ffda65);
+  border: 4px solid #ffdc70;
+  border-radius: 17px;
   position: relative;
   overflow: hidden;
+  box-shadow:
+    0 0 0 3px #7c470c,
+    0 8px 20px #0009,
+    inset 0 0 12px #fff5;
 }
 
 .board-cell {
-  background: #f5eddf;
-  border: 1px solid #d6cbb9;
+  background: #fff9e9;
+  border: 1px solid #c9c0ad;
   min-width: 0;
   min-height: 0;
+  position: relative;
 }
 
 .track-cell {
-  background: #fffdf8;
+  background: linear-gradient(145deg, #fffefa, #e8e4d9);
+  border-color: #9c978d;
+  box-shadow: inset 0 1px 2px #fff;
+}
+
+.start-cell {
+  z-index: 1;
+  border: 2px solid #fff;
+  box-shadow:
+    inset 0 0 7px #fff8,
+    0 0 7px #0005;
 }
 
 .start-red {
-  background: #e85a65;
+  background: linear-gradient(145deg, #ff6b72, #d90020);
 }
 
 .start-blue {
-  background: #4389d7;
+  background: linear-gradient(145deg, #69c4ff, #0062e9);
 }
 
 .start-yellow {
-  background: #e5b638;
+  background: linear-gradient(145deg, #fff078, #e99b00);
 }
 
 .start-green {
-  background: #36a879;
+  background: linear-gradient(145deg, #70ff9b, #009d43);
+}
+
+.start-arrow {
+  color: white;
+  font-size: clamp(9px, 2.5vw, 20px);
+  font-weight: 1000;
+  text-shadow: 0 2px 3px #0008;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.finish-cell {
+  border: 1px solid #fff;
+  box-shadow: inset 0 0 5px #0002;
 }
 
 .finish-red {
-  background: #ef9ca3;
+  background: linear-gradient(145deg, #ff737d, #e51d36);
 }
 
 .finish-blue {
-  background: #9dc7f2;
+  background: linear-gradient(145deg, #64caff, #0874f2);
 }
 
 .finish-yellow {
-  background: #f5dc8c;
+  background: linear-gradient(145deg, #ffe977, #f3a800);
 }
 
 .finish-green {
-  background: #9bd9bd;
+  background: linear-gradient(145deg, #71f59a, #08a74a);
 }
+
+.safe-cell::after {
+  content: "★";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(8px, 2.4vw, 19px);
+  color: #c18b19;
+  text-shadow: 0 1px 1px #fff;
+}
+
+/* خانه‌های اصلی بازیکنان */
 
 .home-zone {
   position: relative;
-  z-index: 1;
-  border: 5px solid white;
-  border-radius: 8px;
+  z-index: 2;
+  border: 3px solid #fff;
+  border-radius: 11px;
+  padding: 5%;
+  box-shadow:
+    inset 0 0 10px #fff8,
+    0 2px 5px #0007;
 }
 
-.home-zone.red,
-.pawn-home.red {
-  background: #d94b55;
+.home-zone .home-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background: #ffffffd9;
+  border: 2px solid #ffffff;
+  box-shadow: inset 0 2px 6px #0002;
 }
 
-.home-zone.blue,
-.pawn-home.blue {
-  background: #4389d7;
+.home-zone.red {
+  background: linear-gradient(145deg, #ff626b, #c90020);
 }
 
-.home-zone.yellow,
-.pawn-home.yellow {
-  background: #e5b638;
+.home-zone.blue {
+  background: linear-gradient(145deg, #63c5ff, #0758dc);
 }
 
-.home-zone.green,
-.pawn-home.green {
-  background: #36a879;
+.home-zone.yellow {
+  background: linear-gradient(145deg, #ffe873, #e69b00);
 }
+
+.home-zone.green {
+  background: linear-gradient(145deg, #6cff9b, #009743);
+}
+
+/* محل قرار گرفتن چهار مهره */
 
 .pawn-home {
+  z-index: 3;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   place-items: center;
-  padding: 13%;
+  padding: 8%;
   gap: 8%;
-  z-index: 2;
+  pointer-events: none;
 }
 
 .pawn-spot {
   width: 100%;
-  aspect-ratio: 1;
-  border: 3px solid white;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   border-radius: 50%;
-  background: #fff;
+  background: linear-gradient(145deg, #fff, #d8e0ef);
+  border: 2px solid #fff;
+  box-shadow:
+    inset 0 2px 5px #7775,
+    0 2px 4px #0003;
   display: grid;
   place-items: center;
-  color: #d6c8b3;
-  font-size: 12px;
+  color: #75839b;
+  font-weight: bold;
+  font-size: clamp(7px, 2vw, 13px);
 }
+
+.pawn-spot span {
+  opacity: .35;
+}
+
+/* مرکز چهاررنگ */
 
 .board-center {
   z-index: 4;
   grid-row: 7 / span 3;
   grid-column: 7 / span 3;
-  background: #30213e;
-  border: 3px solid #f5c85b;
-  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  border: 2px solid #fff0a8;
+  box-shadow: 0 0 8px #0008;
+}
+
+.center-wedge {
+  width: 100%;
+  height: 100%;
+}
+
+.center-wedge.red {
+  background: linear-gradient(135deg, #ff626b, #d60022);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.center-wedge.blue {
+  background: linear-gradient(135deg, #64c8ff, #0061e9);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  grid-column: 1;
+  grid-row: 2;
+  transform: rotate(180deg);
+}
+
+.center-wedge.green {
+  background: linear-gradient(135deg, #6bff9c, #009d43);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.center-wedge.yellow {
+  background: linear-gradient(135deg, #ffe878, #e8a000);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  grid-column: 2;
+  grid-row: 2;
+  transform: rotate(180deg);
+}
+
+.center-crown {
+  position: absolute;
+  inset: 20%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #f5c85b;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #143c83, #061a4b);
+  border: 2px solid #ffdb70;
+  color: #ffe17c;
   text-align: center;
-  font-size: clamp(7px, 2vw, 12px);
+  box-shadow: 0 2px 8px #0008;
+  font-size: clamp(6px, 1.8vw, 11px);
+  pointer-events: none;
 }
 
-.board-center span {
-  font-size: clamp(17px, 5vw, 30px);
+.center-crown span {
+  font-size: clamp(14px, 4vw, 25px);
 }
+
+/* مهره‌ها */
 
 .pawn {
   position: relative;
-  z-index: 5;
+  z-index: 6;
   width: min(34px, 90%);
   aspect-ratio: 1;
   padding: 0;
-  border: 3px solid white;
+  border: 2px solid #fff;
   border-radius: 50%;
   color: white;
-  font-size: 12px;
-  font-weight: bold;
-  box-shadow: 0 3px 7px #0005;
+  font-size: clamp(9px, 2.5vw, 14px);
+  font-weight: 1000;
   justify-self: center;
   align-self: center;
+  box-shadow:
+    inset 0 3px 4px #ffffffaa,
+    inset 0 -4px 5px #0005,
+    0 4px 5px #0008;
+  text-shadow: 0 1px 3px #0009;
 }
 
 .pawn.red {
-  background: #d92e42;
+  background: radial-gradient(circle at 30% 25%, #ffb1b1, #ff2639 45%, #a80017);
 }
 
 .pawn.blue {
-  background: #2676d2;
+  background: radial-gradient(circle at 30% 25%, #b4e8ff, #1689ff 45%, #003caa);
 }
 
 .pawn.yellow {
-  background: #d6a00b;
+  background: radial-gradient(circle at 30% 25%, #fff8ac, #ffbd08 45%, #bd7400);
 }
 
 .pawn.green {
-  background: #168b5b;
+  background: radial-gradient(circle at 30% 25%, #c1ffd2, #13d75b 45%, #00752e);
 }
 
+.pawn:disabled {
+  opacity: 1;
+  filter: saturate(.9);
+}
+
+.pawn:not(:disabled) {
+  animation: pawnGlow 1.2s infinite alternate;
+  cursor: pointer;
+}
+
+@keyframes pawnGlow {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.3);
+  }
+}
+
+/* تاس */
+
 .dice {
-  width: 75px;
-  height: 75px;
+  width: 82px;
+  height: 82px;
   display: grid;
   place-items: center;
   margin: 20px auto;
-  background: white;
-  color: #24172f;
-  border-radius: 17px;
-  font-size: 42px;
-  box-shadow: 0 5px 15px #0004;
+  background: linear-gradient(145deg, #fff, #d9e3f7);
+  color: #101b37;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  font-size: 46px;
+  box-shadow:
+    0 5px 0 #a9b5ce,
+    0 10px 20px #0007;
 }
 
-#rollBtn, #finishBtn {
+#rollBtn,
+#finishBtn {
   width: 100%;
-  margin-bottom: 9px;
+  margin-bottom: 10px;
 }
 
-#gameMessage, #turnInfo {
+#rollBtn {
+  color: #173800;
+  font-weight: 1000;
+  font-size: 20px;
+  background: linear-gradient(145deg, #a5ff7c, #21cb42, #078c2d);
+  border: 3px solid #d9ffae;
+  box-shadow: 0 5px 0 #075c20, 0 8px 15px #0006;
+}
+
+#finishBtn {
+  background: linear-gradient(145deg, #285eae, #102e68);
+  border: 2px solid #eac45c;
+}
+
+#gameMessage {
   text-align: center;
+  color: #ffe49a;
+  font-weight: bold;
+  min-height: 22px;
 }
 
 footer {
   text-align: center;
   padding: 20px;
-  color: #8e7c9f;
+  color: #b8d3ff;
   font-size: 12px;
 }
 
@@ -353,8 +589,25 @@ footer {
     flex-direction: column;
   }
 
+  .board.real-board {
+    padding: 4px;
+    gap: 1px;
+    border-width: 3px;
+  }
+
   .pawn {
     width: 85%;
     font-size: 9px;
+  }
+
+  .home-zone {
+    border-width: 2px;
+    padding: 4%;
+  }
+
+  .dice {
+    width: 70px;
+    height: 70px;
+    font-size: 38px;
   }
 }
