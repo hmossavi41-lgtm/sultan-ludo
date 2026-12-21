@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Tahoma, Arial, sans-serif;
+  color: #fff;
+  background: #171025;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #392451 0, #171025 55%),
+    #171025;
+}
+
+button, input {
+  font: inherit;
+}
+
+.app {
+  width: min(100% - 28px, 520px);
+  margin: auto;
+  padding: 24px 0;
+}
+
+.header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.crown {
+  font-size: 55px;
+  filter: drop-shadow(0 5px 15px #e6b94b88);
+}
+
+.header h1 {
+  margin: 8px 0 0;
+  color: #f5c85b;
+  font-size: 36px;
+}
+
+.header p {
+  margin: 5px 0;
+  color: #b9a7ce;
+  letter-spacing: 5px;
+  font-size: 12px;
+}
+
+.welcome, .profile, .menu, .panel {
+  background: #251b35;
+  border: 1px solid #49345f;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 30px #0003;
+}
+
+.welcome {
+  text-align: center;
+}
+
+.welcome h2 {
+  color: #f5c85b;
+  font-size: 20px;
+}
+
+.welcome p {
+  color: #c8bdd5;
+  font-size: 14px;
+}
+
+.profile label {
+  display: block;
+  margin-bottom: 10px;
+  color: #e8d9f5;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #624b79;
+  background: #171025;
+  color: white;
+  outline: none;
+}
+
+input:focus {
+  border-color: #f5c85b;
+}
+
+button {
+  border: 0;
+  border-radius: 13px;
+  padding: 14px 16px;
+  color: white;
+  background: #49345f;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button.primary {
+  width: 100%;
+  color: #291b08;
+  font-weight: bold;
+  background: linear-gradient(135deg, #ffe18a, #d99b2b);
+  box-shadow: 0 5px 18px #d99b2b33;
+}
+
+.join {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.join button {
+  white-space: nowrap;
+  background: #65458a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel h2 {
+  color: #f5c85b;
+  text-align: center;
+}
+
+.room-code {
+  text-align: center;
+  padding: 14px;
+  background: #171025;
+  border-radius: 12px;
+}
+
+.room-code strong {
+  color: #f5c85b;
+  font-size: 22px;
+  letter-spacing: 3px;
+}
+
+#roomStatus, #gameMessage {
+  text-align: center;
+  color: #c8bdd5;
+}
+
+#players {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.player {
+  padding: 12px;
+  border-radius: 10px;
+  background: #342544;
+}
+
+#startBtn {
+  margin-top: 8px;
+}
+
+.board {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+  padding: 8px;
+  background: #f0e5cf;
+  border-radius: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 7px solid #fff;
+  border-radius: 13px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.home.red {
+  background: #d94b55;
+}
+
+.home.blue {
+  background: #4389d7;
+}
+
+.home.green {
+  background: #36a879;
+}
+
+.home.yellow {
+  background: #e5b638;
+}
+
+.center {
+  position: absolute;
+  width: 31%;
+  height: 31%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  background: #30213e;
+  color: #f5c85b;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.dice {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  margin: 20px auto;
+  background: #fff;
+  color: #24172f;
+  border-radius: 17px;
+  font-size: 42px;
+  box-shadow: 0 5px 15px #0004;
+}
+
+#rollBtn, #finishBtn {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #8e7c9f;
+  font-size: 12px;
+}
+
+@media (max-width: 380px) {
+  .header h1 {
+    font-size: 30px;
+  }
+
+  .join {
+    flex-direction: column;
+  }
+}
