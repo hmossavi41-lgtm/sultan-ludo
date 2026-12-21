@@ -6,7 +6,7 @@ if (!board) {
   throw new Error("Board element not found");
 }
 
-// مسیر اصلی استاندارد: ۵۲ خانه
+// مسیر اصلی استاندارد منچ: ۵۲ خانه
 const PATH = [
   [6,1],[6,2],[6,3],[6,4],[6,5],
   [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -29,7 +29,6 @@ const STARTS = {
   green: 39
 };
 
-// خانه‌های شروع در چهار گوشه صفحه
 const HOMES = {
   red: { row: 0, col: 0 },
   blue: { row: 0, col: 9 },
@@ -37,7 +36,7 @@ const HOMES = {
   green: { row: 9, col: 0 }
 };
 
-// پنج خانه رنگی مسیر پایانی؛ خانه ششم مرکز صفحه است.
+// پنج خانه مسیر پایانی هر رنگ
 const FINISH_PATHS = {
   red: [
     [7,1],[7,2],[7,3],[7,4],[7,5]
@@ -55,6 +54,14 @@ const FINISH_PATHS = {
 
 const COLORS = ["red", "blue", "yellow", "green"];
 
+// خانه‌های امن مسیر اصلی
+const SAFE_SQUARES = [
+  [2,6],
+  [6,12],
+  [12,8],
+  [8,2]
+];
+
 function cellAt(row, col) {
   return board.querySelector(
     `[data-row="${row}"][data-col="${col}"]`
@@ -63,6 +70,7 @@ function cellAt(row, col) {
 
 function createCenter() {
   const center = document.createElement("div");
+
   center.className = "board-center";
   center.style.gridRow = "7 / span 3";
   center.style.gridColumn = "7 / span 3";
@@ -83,29 +91,38 @@ function createCenter() {
 
 function createHome(color, position) {
   const home = document.createElement("div");
+
   home.className = `home-zone ${color}`;
-  home.style.gridRow = `${position.row + 1} / span 6`;
-  home.style.gridColumn = `${position.col + 1} / span 6`;
+  home.style.gridRow =
+    `${position.row + 1} / span 6`;
+  home.style.gridColumn =
+    `${position.col + 1} / span 6`;
 
   const inner = document.createElement("div");
   inner.className = "home-inner";
 
+  home.appendChild(inner);
+  board.appendChild(home);
+
   const pawnHome = document.createElement("div");
+
   pawnHome.className = `pawn-home ${color}`;
-  pawnHome.style.gridRow = `${position.row + 2} / span 4`;
-  pawnHome.style.gridColumn = `${position.col + 2} / span 4`;
+  pawnHome.style.gridRow =
+    `${position.row + 2} / span 4`;
+  pawnHome.style.gridColumn =
+    `${position.col + 2} / span 4`;
 
   for (let i = 0; i < 4; i++) {
     const spot = document.createElement("div");
+
     spot.className = "pawn-spot";
     spot.dataset.homeColor = color;
     spot.dataset.pawnIndex = i;
     spot.innerHTML = `<span>${i + 1}</span>`;
+
     pawnHome.appendChild(spot);
   }
 
-  home.appendChild(inner);
-  board.appendChild(home);
   board.appendChild(pawnHome);
 }
 
@@ -113,6 +130,7 @@ function createBoard() {
   board.replaceChildren();
   board.classList.add("real-board");
 
+  // ساخت شبکه ۱۵ در ۱۵
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
       const cell = document.createElement("div");
@@ -125,7 +143,7 @@ function createBoard() {
     }
   }
 
-  // خانه‌های مسیر اصلی
+  // مسیر اصلی ۵۲ خانه‌ای
   PATH.forEach(([row, col], index) => {
     const cell = cellAt(row, col);
 
@@ -136,59 +154,76 @@ function createBoard() {
 
     for (const [color, start] of Object.entries(STARTS)) {
       if (index === start) {
-        cell.classList.add(`start-${color}`);
-        cell.classList.add("start-cell");
-        cell.innerHTML = `<span class="start-arrow">➜</span>`;
+        cell.classList.add(
+          `start-${color}`,
+          "start-cell"
+        );
+
+        cell.innerHTML =
+          `<span class="start-arrow">➜</span>`;
       }
     }
   });
 
   // مسیرهای پایانی رنگی
-  Object.entries(FINISH_PATHS).forEach(([color, positions]) => {
-    positions.forEach(([row, col], index) => {
-      const cell = cellAt(row, col);
+  Object.entries(FINISH_PATHS).forEach(
+    ([color, positions]) => {
+      positions.forEach(([row, col], index) => {
+        const cell = cellAt(row, col);
 
-      if (!cell) return;
+        if (!cell) return;
 
-      cell.classList.add(`finish-${color}`);
-      cell.classList.add("finish-cell");
+        cell.classList.add(
+          `finish-${color}`,
+          "finish-cell"
+        );
 
-      if (index === 0) {
-        cell.classList.add("finish-entry");
-      }
-    });
-  });
+        if (index === 0) {
+          cell.classList.add("finish-entry");
+        }
+      });
+    }
+  );
 
   // خانه‌های امن
-  const safeSquares = [
-    [6,2],[2,8],[8,12],[12,6]
-  ];
+  SAFE_SQUARES.forEach(([row, col]) => {
+    const cell = cellAt(row, col);
 
-  safeSquares.forEach(([row, col]) => {
-    cellAt(row, col)?.classList.add("safe-cell");
+    if (cell) {
+      cell.classList.add("safe-cell");
+    }
   });
 
-  // مناطق شروع
+  // چهار منطقه شروع
   COLORS.forEach(color => {
     createHome(color, HOMES[color]);
   });
 
-  // مرکز چهاررنگ
+  // مرکز صفحه
   createCenter();
 }
 
 function getPawnPosition(color, step) {
-  if (step < 0 || step >= 57) return null;
+  if (step < 0 || step >= 57) {
+    return null;
+  }
 
   if (step >= 52) {
     return FINISH_PATHS[color][step - 52] || null;
   }
 
-  const absoluteIndex = (STARTS[color] + step) % 52;
+  const absoluteIndex =
+    (STARTS[color] + step) % 52;
+
   return PATH[absoluteIndex];
 }
 
-function makePawnClickable(pawn, player, index, enabled) {
+function makePawnClickable(
+  pawn,
+  player,
+  index,
+  enabled
+) {
   pawn.disabled = !enabled;
 
   if (!enabled) return;
@@ -210,10 +245,13 @@ function placeAbsolutePawn(pawn, target) {
   const boardRect = board.getBoundingClientRect();
 
   pawn.style.position = "absolute";
+
   pawn.style.left =
     `${rect.left - boardRect.left + rect.width / 2}px`;
+
   pawn.style.top =
     `${rect.top - boardRect.top + rect.height / 2}px`;
+
   pawn.style.transform = "translate(-50%, -50%)";
 
   board.appendChild(pawn);
@@ -225,24 +263,34 @@ function renderBoardPawns(
   currentPlayerId,
   dice
 ) {
-  board.querySelectorAll(".pawn").forEach(pawn => pawn.remove());
+  board.querySelectorAll(".pawn").forEach(
+    pawn => pawn.remove()
+  );
 
   players.forEach(player => {
     player.pawns.forEach((step, index) => {
       const pawn = document.createElement("button");
 
       pawn.className = `pawn ${player.color}`;
-      pawn.textContent = step === 57 ? "👑" : String(index + 1);
-      pawn.title = `${player.name} - مهره ${index + 1}`;
+      pawn.textContent =
+        step === 57 ? "👑" : String(index + 1);
+
+      pawn.title =
+        `${player.name} - مهره ${index + 1}`;
 
       const enabled =
         player.id === myPlayerId &&
         player.id === currentPlayerId &&
         dice !== null;
 
-      makePawnClickable(pawn, player, index, enabled);
+      makePawnClickable(
+        pawn,
+        player,
+        index,
+        enabled
+      );
 
-      // مهره داخل خانه اختصاصی
+      // مهره داخل خانه شروع
       if (step === -1) {
         const spot = board.querySelector(
           `.pawn-spot[data-home-color="${player.color}"][data-pawn-index="${index}"]`
@@ -255,9 +303,10 @@ function renderBoardPawns(
         return;
       }
 
-      // مهره به مقصد نهایی رسیده
+      // مهره رسیده به مقصد
       if (step === 57) {
-        const center = board.querySelector(".board-center");
+        const center =
+          board.querySelector(".board-center");
 
         if (center) {
           placeAbsolutePawn(pawn, center);
@@ -266,12 +315,16 @@ function renderBoardPawns(
         return;
       }
 
-      const position = getPawnPosition(player.color, step);
+      const position =
+        getPawnPosition(player.color, step);
 
       if (!position) return;
 
-      pawn.style.gridRow = String(position[0] + 1);
-      pawn.style.gridColumn = String(position[1] + 1);
+      pawn.style.gridRow =
+        String(position[0] + 1);
+
+      pawn.style.gridColumn =
+        String(position[1] + 1);
 
       board.appendChild(pawn);
     });
@@ -281,6 +334,7 @@ function renderBoardPawns(
 window.sultanBoard = {
   path: PATH,
   starts: STARTS,
+  safeSquares: SAFE_SQUARES,
   getPawnPosition,
   renderBoardPawns
 };
