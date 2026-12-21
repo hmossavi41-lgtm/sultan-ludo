@@ -1,4 +1,3 @@
-
 const BOARD_SIZE = 15;
 const board = document.getElementById("board");
 
@@ -64,7 +63,9 @@ function createBoard() {
     cell.dataset.pathIndex = index;
 
     for (const [color, start] of Object.entries(STARTS)) {
-      if (index === start) cell.classList.add(`start-${color}`);
+      if (index === start) {
+        cell.classList.add(`start-${color}`);
+      }
     }
   });
 
@@ -79,7 +80,6 @@ function createBoard() {
     home.className = `home-zone ${color}`;
     home.style.gridRow = `${position.row} / span 6`;
     home.style.gridColumn = `${position.col} / span 6`;
-
     board.appendChild(home);
 
     const pawnHome = document.createElement("div");
@@ -110,25 +110,55 @@ function getPawnPosition(color, step) {
   if (step < 0) return null;
 
   if (step >= 52) {
+    if (step === 57) return null;
+
     const finish = FINISH_PATHS[color];
-    return finish[Math.min(step - 52, 4)] || null;
+    return finish[step - 52] || null;
   }
 
   const absoluteIndex = (STARTS[color] + step) % 52;
   return PATH[absoluteIndex];
 }
 
-function renderBoardPawns(players, myPlayerId, currentPlayerId, dice) {
+function makePawnClickable(pawn, player, index, enabled) {
+  pawn.disabled = !enabled;
+
+  if (!enabled) return;
+
+  pawn.addEventListener("click", () => {
+    board.dispatchEvent(
+      new CustomEvent("pawnSelected", {
+        detail: {
+          pawnIndex: index,
+          playerId: player.id
+        }
+      })
+    );
+  });
+}
+
+function renderBoardPawns(
+  players,
+  myPlayerId,
+  currentPlayerId,
+  dice
+) {
   board.querySelectorAll(".pawn").forEach(pawn => pawn.remove());
 
   players.forEach(player => {
     player.pawns.forEach((step, index) => {
       const pawn = document.createElement("button");
+
       pawn.className = `pawn ${player.color}`;
-      pawn.textContent = String(index + 1);
+      pawn.textContent = step === 57 ? "👑" : String(index + 1);
       pawn.title = `${player.name} - مهره ${index + 1}`;
 
-      let position;
+      const enabled =
+        player.id === myPlayerId &&
+        player.id === currentPlayerId &&
+        dice !== null;
+
+      makePawnClickable(pawn, player, index, enabled);
 
       if (step === -1) {
         const spot = board.querySelector(
@@ -140,8 +170,32 @@ function renderBoardPawns(players, myPlayerId, currentPlayerId, dice) {
           const boardRect = board.getBoundingClientRect();
 
           pawn.style.position = "absolute";
-          pawn.style.left = `${rect.left - boardRect.left + rect.width / 2}px`;
-          pawn.style.top = `${rect.top - boardRect.top + rect.height / 2}px`;
+          pawn.style.left =
+            `${rect.left - boardRect.left + rect.width / 2}px`;
+          pawn.style.top =
+            `${rect.top - boardRect.top + rect.height / 2}px`;
+          pawn.style.transform = "translate(-50%, -50%)";
+
+          board.appendChild(pawn);
+        }
+
+        return;
+      }
+
+      const position = getPawnPosition(player.color, step);
+
+      if (step === 57) {
+        const center = board.querySelector(".board-center");
+
+        if (center) {
+          pawn.style.position = "absolute";
+          const rect = center.getBoundingClientRect();
+          const boardRect = board.getBoundingClientRect();
+
+          pawn.style.left =
+            `${rect.left - boardRect.left + rect.width / 2}px`;
+          pawn.style.top =
+            `${rect.top - boardRect.top + rect.height / 2}px`;
           pawn.style.transform = "translate(-50%, -50%)";
           board.appendChild(pawn);
         }
@@ -149,25 +203,10 @@ function renderBoardPawns(players, myPlayerId, currentPlayerId, dice) {
         return;
       }
 
-      position = getPawnPosition(player.color, step);
       if (!position) return;
-
-      const cell = cellAt(position[0], position[1]);
-      if (!cell) return;
 
       pawn.style.gridRow = String(position[0] + 1);
       pawn.style.gridColumn = String(position[1] + 1);
-
-      pawn.disabled =
-        player.id !== myPlayerId ||
-        player.id !== currentPlayerId ||
-        dice === null;
-
-      pawn.addEventListener("click", () => {
-        board.dispatchEvent(new CustomEvent("pawnSelected", {
-          detail: { pawnIndex: index }
-        }));
-      });
 
       board.appendChild(pawn);
     });
