@@ -1,5 +1,4 @@
 const socket = io();
-
 const $ = id => document.getElementById(id);
 
 const nameInput = $("playerName");
@@ -49,53 +48,14 @@ function showRoom(room) {
   room.players.forEach((player, index) => {
     const item = document.createElement("div");
     item.className = "player";
-    item.textContent = `${index + 1}. ${player.name} — ${player.color}`;
+    item.textContent =
+      `${index + 1}. ${player.name} — ${player.color}`;
     $("players").appendChild(item);
   });
 
   $("startBtn").disabled =
     room.players.length < 2 ||
     room.players[0]?.id !== myPlayerId;
-}
-
-function pawnLabel(step) {
-  if (step === -1) return "🏠";
-  if (step === 57) return "👑";
-  return String(step);
-}
-
-function renderPawns(room) {
-  const board = $("board");
-
-  board.querySelectorAll(".pawn").forEach(el => el.remove());
-
-  room.players.forEach(player => {
-    player.pawns.forEach((step, index) => {
-      const pawn = document.createElement("button");
-
-      pawn.className = `pawn ${player.color}`;
-      pawn.textContent = pawnLabel(step);
-      pawn.title = `${player.name} - مهره ${index + 1}`;
-
-      pawn.disabled =
-        player.id !== myPlayerId ||
-        room.players[room.turn]?.id !== myPlayerId ||
-        room.dice === null;
-
-      pawn.addEventListener("click", () => {
-        socket.emit("movePawn", {
-          roomId: room.id,
-          pawnIndex: index
-        }, result => {
-          if (!requestError(result)) {
-            message("مهره حرکت کرد!");
-          }
-        });
-      });
-
-      board.appendChild(pawn);
-    });
-  });
 }
 
 function showGame(room) {
@@ -105,14 +65,12 @@ function showGame(room) {
   $("gamePanel").classList.remove("hidden");
 
   const player = room.players[room.turn];
+  const myTurn = player?.id === myPlayerId;
 
-  $("turnInfo").textContent = player
-    ? `نوبت: ${player.name}`
-    : "نوبت بازیکن";
+  $("turnInfo").textContent =
+    player ? `نوبت: ${player.name}` : "نوبت بازیکن";
 
   $("dice").textContent = room.dice ?? "🎲";
-
-  const myTurn = player?.id === myPlayerId;
 
   $("rollBtn").disabled =
     !room.started || !myTurn || room.dice !== null;
@@ -120,78 +78,121 @@ function showGame(room) {
   $("finishBtn").disabled =
     !room.started || !myTurn || room.dice === null;
 
-  renderPawns(room);
+  if (window.sultanBoard) {
+    window.sultanBoard.renderBoardPawns(
+      room.players,
+      myPlayerId,
+      player?.id,
+      room.dice
+    );
+  }
 
   if (room.winner) {
     message(`🏆 برنده بازی: ${room.winner}`);
   }
 }
 
-$("createBtn").addEventListener("click", () => {
-  socket.emit("createRoom", {
-    name: playerName()
-  }, result => {
-    if (requestError(result)) return;
+function createRoom() {
+  socket.emit(
+    "createRoom",
+    { name: playerName() },
+    result => {
+      if (requestError(result)) return;
 
-    myPlayerId = socket.id;
-    showRoom(result.room);
-  });
-});
+      myPlayerId = socket.id;
+      showRoom(result.room);
+      message("اتاق ساخته شد!");
+    }
+  );
+}
 
-$("joinBtn").addEventListener("click", () => {
-  const roomId = roomInput.value.trim().toUpperCase();
+function joinRoom() {
+  const code = roomInput.value.trim().toUpperCase();
 
-  if (!roomId) {
+  if (!code) {
     alert("کد اتاق را وارد کن.");
     return;
   }
 
-  socket.emit("joinRoom", {
-    roomId,
-    name: playerName()
-  }, result => {
-    if (requestError(result)) return;
+  socket.emit(
+    "joinRoom",
+    { roomId: code, name: playerName() },
+    result => {
+      if (requestError(result)) return;
 
-    myPlayerId = socket.id;
-    showRoom(result.room);
-  });
-});
-
-$("startBtn").addEventListener("click", () => {
-  if (!currentRoom) return;
-
-  socket.emit("startGame", {
-    roomId: currentRoom.id
-  }, result => {
-    if (!requestError(result)) {
-      message("بازی شروع شد!");
+      myPlayerId = socket.id;
+      showRoom(result.room);
+      message("به اتاق پیوستی!");
     }
-  });
-});
+  );
+}
 
-$("rollBtn").addEventListener("click", () => {
+function startGame() {
   if (!currentRoom) return;
 
-  socket.emit("rollDice", {
-    roomId: currentRoom.id
-  }, result => {
-    if (requestError(result)) return;
-
-    $("dice").textContent = result.value;
-    message(`عدد تاس: ${result.value} — مهره‌ات را انتخاب کن.`);
-  });
-});
-
-$("finishBtn").addEventListener("click", () => {
-  if (!currentRoom) return;
-
-  socket.emit("finishTurn", {
-    roomId: currentRoom.id
-  }, result => {
-    if (!requestError(result)) {
-      message("نوبت تمام شد.");
+  socket.emit(
+    "startGame",
+    { roomId: currentRoom.id },
+    result => {
+      if (requestError(result)) return;
+      showGame(result.room);
     }
-  });
+  );
+}
+
+function rollDice() {
+  if (!currentRoom) return;
+
+  socket.emit(
+    "rollDice",
+    { roomId: currentRoom.id },
+    result => {
+      if (requestError(result)) return;
+
+      if (result.value) {
+        $("dice").textContent = result.value;
+      }
+    }
+  );
+}
+
+function finishTurn() {
+  if (!currentRoom) return;
+
+  socket.emit(
+    "finishTurn",
+    { roomId: currentRoom.id },
+    result => {
+      if (requestError(result)) return;
+      if (result.room) showGame(result.room);
+    }
+  );
+}
+
+function movePawn(pawnIndex) {
+  if (!currentRoom) return;
+
+  socket.emit(
+    "movePawn",
+    {
+      roomId: currentRoom.id,
+      pawnIndex
+    },
+    result => {
+      if (requestError(result)) return;
+      message("مهره حرکت کرد!");
+    }
+  );
+}
+
+$("createBtn").addEventListener("click", createRoom);
+$("joinBtn").addEventListener("click", joinRoom);
+$("startBtn").addEventListener("click", startGame);
+$("rollBtn").addEventListener("click", rollDice);
+$("finishBtn").addEventListener("click", finishTurn);
+
+$("board").addEventListener("pawnSelected", event => {
+  movePawn(event.detail.pawnIndex);
 });
 
 socket.on("connect", () => {
@@ -199,10 +200,10 @@ socket.on("connect", () => {
 });
 
 socket.on("roomUpdate", room => {
-  showRoom(room);
-
   if (room.started || room.winner) {
     showGame(room);
+  } else {
+    showRoom(room);
   }
 });
 
@@ -212,20 +213,19 @@ socket.on("gameStarted", room => {
 });
 
 socket.on("diceRolled", data => {
-  $("dice").textContent = data.value;
+  if (!currentRoom) return;
 
-  const player = currentRoom?.players.find(
-    item => item.id === data.playerId
-  );
-
-  message(`${player?.name || "بازیکن"} عدد ${data.value} آورد.`);
+  currentRoom.dice = data.value;
+  showGame(currentRoom);
 });
 
-socket.on("turnChanged", showGame);
+socket.on("turnChanged", room => {
+  showGame(room);
+});
 
-socket.on("gameOver", data => {
-  showGame(data.room);
-  message(`🏆 ${data.winner} برنده سلطان منچ شد!`);
+socket.on("gameOver", room => {
+  showGame(room);
+  message(`🏆 برنده بازی: ${room.winner}`);
 });
 
 socket.on("disconnect", () => {
