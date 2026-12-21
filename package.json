@@ -1,0 +1,15 @@
+
+{
+  "name": "sultan-ludo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sultan Ludo - Online Multiplayer Game",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  }
+}
