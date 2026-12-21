@@ -9,6 +9,7 @@ let currentRoom = null;
 let myPlayerId = null;
 
 const tg = window.Telegram?.WebApp;
+
 if (tg) {
   tg.ready();
   tg.expand();
@@ -22,33 +23,79 @@ function playerName() {
   return nameInput.value.trim() || "بازیکن";
 }
 
-function showMessage(message) {
-  $("gameMessage").textContent = message;
-  $("roomStatus").textContent = message;
+function message(text) {
+  $("gameMessage").textContent = text;
+}
+
+function requestError(result) {
+  if (!result?.ok) {
+    alert(result?.error || "خطایی رخ داد.");
+    return true;
+  }
+  return false;
 }
 
 function showRoom(room) {
   currentRoom = room;
+
   $("roomPanel").classList.remove("hidden");
   $("gamePanel").classList.add("hidden");
 
   $("roomCodeText").textContent = room.id;
-  $("roomStatus").textContent = room.started
-    ? "بازی شروع شده است."
-    : "منتظر بازیکنان...";
+  $("roomStatus").textContent = "منتظر بازیکنان...";
 
-  $("players").innerHTML = "";
+  $("players").replaceChildren();
 
   room.players.forEach((player, index) => {
     const item = document.createElement("div");
     item.className = "player";
-    item.textContent =
-      `${index + 1}. ${player.name} — ${player.color}`;
+    item.textContent = `${index + 1}. ${player.name} — ${player.color}`;
     $("players").appendChild(item);
   });
 
   $("startBtn").disabled =
-    room.players.length < 2 || room.players[0]?.id !== myPlayerId;
+    room.players.length < 2 ||
+    room.players[0]?.id !== myPlayerId;
+}
+
+function pawnLabel(step) {
+  if (step === -1) return "🏠";
+  if (step === 57) return "👑";
+  return String(step);
+}
+
+function renderPawns(room) {
+  const board = $("board");
+
+  board.querySelectorAll(".pawn").forEach(el => el.remove());
+
+  room.players.forEach(player => {
+    player.pawns.forEach((step, index) => {
+      const pawn = document.createElement("button");
+
+      pawn.className = `pawn ${player.color}`;
+      pawn.textContent = pawnLabel(step);
+      pawn.title = `${player.name} - مهره ${index + 1}`;
+
+      pawn.disabled =
+        player.id !== myPlayerId ||
+        room.players[room.turn]?.id !== myPlayerId ||
+        room.dice === null;
+
+      pawn.addEventListener("click", () => {
+        socket.emit("movePawn", {
+          roomId: room.id,
+          pawnIndex: index
+        }, result => {
+          if (!requestError(result)) {
+            message("مهره حرکت کرد!");
+          }
+        });
+      });
+
+      board.appendChild(pawn);
+    });
+  });
 }
 
 function showGame(room) {
@@ -57,33 +104,26 @@ function showGame(room) {
   $("roomPanel").classList.add("hidden");
   $("gamePanel").classList.remove("hidden");
 
-  const activePlayer = room.players[room.turn];
+  const player = room.players[room.turn];
 
-  $("turnInfo").textContent = activePlayer
-    ? `نوبت: ${activePlayer.name}`
+  $("turnInfo").textContent = player
+    ? `نوبت: ${player.name}`
     : "نوبت بازیکن";
 
   $("dice").textContent = room.dice ?? "🎲";
 
+  const myTurn = player?.id === myPlayerId;
+
   $("rollBtn").disabled =
-    !room.started ||
-    activePlayer?.id !== myPlayerId ||
-    room.dice !== null;
+    !room.started || !myTurn || room.dice !== null;
 
   $("finishBtn").disabled =
-    !room.started ||
-    activePlayer?.id !== myPlayerId ||
-    room.dice === null;
+    !room.started || !myTurn || room.dice === null;
+
+  renderPawns(room);
 
   if (room.winner) {
-    $("gameMessage").textContent =
-      `🏆 برنده بازی: ${room.winner}`;
-  }
-}
-
-function handleResult(result) {
-  if (!result?.ok) {
-    alert(result?.error || "خطایی رخ داد.");
+    message(`🏆 برنده بازی: ${room.winner}`);
   }
 }
 
@@ -91,8 +131,7 @@ $("createBtn").addEventListener("click", () => {
   socket.emit("createRoom", {
     name: playerName()
   }, result => {
-    handleResult(result);
-    if (!result?.ok) return;
+    if (requestError(result)) return;
 
     myPlayerId = socket.id;
     showRoom(result.room);
@@ -111,8 +150,7 @@ $("joinBtn").addEventListener("click", () => {
     roomId,
     name: playerName()
   }, result => {
-    handleResult(result);
-    if (!result?.ok) return;
+    if (requestError(result)) return;
 
     myPlayerId = socket.id;
     showRoom(result.room);
@@ -124,7 +162,11 @@ $("startBtn").addEventListener("click", () => {
 
   socket.emit("startGame", {
     roomId: currentRoom.id
-  }, handleResult);
+  }, result => {
+    if (!requestError(result)) {
+      message("بازی شروع شد!");
+    }
+  });
 });
 
 $("rollBtn").addEventListener("click", () => {
@@ -133,11 +175,10 @@ $("rollBtn").addEventListener("click", () => {
   socket.emit("rollDice", {
     roomId: currentRoom.id
   }, result => {
-    handleResult(result);
+    if (requestError(result)) return;
 
-    if (result?.ok) {
-      $("dice").textContent = result.value;
-    }
+    $("dice").textContent = result.value;
+    message(`عدد تاس: ${result.value} — مهره‌ات را انتخاب کن.`);
   });
 });
 
@@ -146,16 +187,28 @@ $("finishBtn").addEventListener("click", () => {
 
   socket.emit("finishTurn", {
     roomId: currentRoom.id
-  }, handleResult);
+  }, result => {
+    if (!requestError(result)) {
+      message("نوبت تمام شد.");
+    }
+  });
+});
+
+socket.on("connect", () => {
+  myPlayerId = socket.id;
 });
 
 socket.on("roomUpdate", room => {
   showRoom(room);
+
+  if (room.started || room.winner) {
+    showGame(room);
+  }
 });
 
 socket.on("gameStarted", room => {
   showGame(room);
-  showMessage("🎮 بازی شروع شد!");
+  message("🎮 بازی شروع شد!");
 });
 
 socket.on("diceRolled", data => {
@@ -165,19 +218,16 @@ socket.on("diceRolled", data => {
     item => item.id === data.playerId
   );
 
-  $("gameMessage").textContent =
-    `${player?.name || "بازیکن"} عدد ${data.value} آورد.`;
+  message(`${player?.name || "بازیکن"} عدد ${data.value} آورد.`);
 });
 
-socket.on("turnChanged", room => {
-  showGame(room);
-});
+socket.on("turnChanged", showGame);
 
-socket.on("connect", () => {
-  myPlayerId = socket.id;
+socket.on("gameOver", data => {
+  showGame(data.room);
+  message(`🏆 ${data.winner} برنده سلطان منچ شد!`);
 });
 
 socket.on("disconnect", () => {
-  $("gameMessage").textContent =
-    "ارتباط قطع شد؛ در حال اتصال مجدد...";
+  message("ارتباط قطع شد؛ در حال اتصال مجدد...");
 });
