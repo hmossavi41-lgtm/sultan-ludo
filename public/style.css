@@ -11,9 +11,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, #392451 0, #171025 55%),
-    #171025;
+  background: radial-gradient(circle at top, #392451, #171025 65%);
 }
 
 button, input {
@@ -21,29 +19,28 @@ button, input {
 }
 
 .app {
-  width: min(100% - 28px, 520px);
+  width: min(100% - 24px, 520px);
   margin: auto;
-  padding: 24px 0;
+  padding: 20px 0;
 }
 
 .header {
   text-align: center;
-  padding: 20px 0;
+  padding: 15px 0 22px;
 }
 
 .crown {
   font-size: 55px;
-  filter: drop-shadow(0 5px 15px #e6b94b88);
 }
 
 .header h1 {
-  margin: 8px 0 0;
+  margin: 5px 0;
   color: #f5c85b;
   font-size: 36px;
 }
 
 .header p {
-  margin: 5px 0;
+  margin: 5px;
   color: #b9a7ce;
   letter-spacing: 5px;
   font-size: 12px;
@@ -52,9 +49,9 @@ button, input {
 .welcome, .profile, .menu, .panel {
   background: #251b35;
   border: 1px solid #49345f;
-  border-radius: 20px;
-  padding: 20px;
-  margin-bottom: 16px;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 15px;
   box-shadow: 0 10px 30px #0003;
 }
 
@@ -62,12 +59,11 @@ button, input {
   text-align: center;
 }
 
-.welcome h2 {
+.welcome h2, .panel h2 {
   color: #f5c85b;
-  font-size: 20px;
 }
 
-.welcome p {
+.welcome p, #roomStatus, #gameMessage {
   color: #c8bdd5;
   font-size: 14px;
 }
@@ -75,12 +71,10 @@ button, input {
 .profile label {
   display: block;
   margin-bottom: 10px;
-  color: #e8d9f5;
 }
 
 input {
   width: 100%;
-  min-width: 0;
   padding: 14px;
   border-radius: 12px;
   border: 1px solid #624b79;
@@ -95,16 +89,16 @@ input:focus {
 
 button {
   border: 0;
-  border-radius: 13px;
-  padding: 14px 16px;
+  border-radius: 12px;
+  padding: 13px;
   color: white;
   background: #49345f;
   cursor: pointer;
-  transition: .2s;
 }
 
-button:active {
-  transform: scale(.97);
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
 
 button.primary {
@@ -112,12 +106,11 @@ button.primary {
   color: #291b08;
   font-weight: bold;
   background: linear-gradient(135deg, #ffe18a, #d99b2b);
-  box-shadow: 0 5px 18px #d99b2b33;
 }
 
 .join {
   display: flex;
-  gap: 9px;
+  gap: 8px;
   margin-top: 12px;
 }
 
@@ -131,7 +124,6 @@ button.primary {
 }
 
 .panel h2 {
-  color: #f5c85b;
   text-align: center;
 }
 
@@ -146,11 +138,6 @@ button.primary {
   color: #f5c85b;
   font-size: 22px;
   letter-spacing: 3px;
-}
-
-#roomStatus, #gameMessage {
-  text-align: center;
-  color: #c8bdd5;
 }
 
 #players {
@@ -173,11 +160,12 @@ button.primary {
   width: 100%;
   aspect-ratio: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
   gap: 5px;
   padding: 8px;
   background: #f0e5cf;
+  border: 5px solid #c69b48;
   border-radius: 15px;
   position: relative;
   overflow: hidden;
@@ -191,7 +179,8 @@ button.primary {
   border-radius: 13px;
   color: #fff;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 17px;
+  position: relative;
 }
 
 .home.red {
@@ -226,6 +215,39 @@ button.primary {
   color: #f5c85b;
   font-weight: bold;
   font-size: 13px;
+  z-index: 3;
+}
+
+.pawn {
+  position: relative;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: 0 3px 7px #0005;
+  justify-self: center;
+  align-self: center;
+}
+
+.pawn.red {
+  background: #d92e42;
+}
+
+.pawn.blue {
+  background: #2676d2;
+}
+
+.pawn.yellow {
+  background: #d6a00b;
+}
+
+.pawn.green {
+  background: #168b5b;
 }
 
 .dice {
@@ -234,7 +256,7 @@ button.primary {
   display: grid;
   place-items: center;
   margin: 20px auto;
-  background: #fff;
+  background: white;
   color: #24172f;
   border-radius: 17px;
   font-size: 42px;
@@ -244,6 +266,10 @@ button.primary {
 #rollBtn, #finishBtn {
   width: 100%;
   margin-bottom: 9px;
+}
+
+#gameMessage, #turnInfo {
+  text-align: center;
 }
 
 footer {
@@ -260,5 +286,11 @@ footer {
 
   .join {
     flex-direction: column;
+  }
+
+  .pawn {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
   }
 }
