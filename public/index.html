@@ -6,11 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171025">
   <title>سلطان منچ | Sultan Ludo</title>
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
   <main class="app">
+
     <header class="header">
       <div class="crown">👑</div>
       <h1>سلطان منچ</h1>
@@ -29,6 +32,7 @@
 
     <section class="menu">
       <button id="createBtn" class="primary">👑 ساخت اتاق جدید</button>
+
       <div class="join">
         <input id="roomCode" maxlength="6" placeholder="کد اتاق">
         <button id="joinBtn">ورود به اتاق</button>
@@ -37,34 +41,40 @@
 
     <section id="roomPanel" class="panel hidden">
       <h2>اتاق بازی</h2>
+
       <div class="room-code">
         کد اتاق: <strong id="roomCodeText"></strong>
       </div>
+
       <p id="roomStatus">منتظر بازیکنان...</p>
+
       <div id="players"></div>
+
       <button id="startBtn" class="primary">شروع بازی</button>
     </section>
 
     <section id="gamePanel" class="panel hidden">
       <h2>میز سلطان</h2>
+
       <div id="turnInfo">نوبت بازیکن</div>
-      <div id="board" class="board">
-        <div class="home red">قرمز</div>
-        <div class="home blue">آبی</div>
-        <div class="home green">سبز</div>
-        <div class="home yellow">زرد</div>
-        <div class="center">👑<br>سلطان منچ</div>
-      </div>
+
+      <div id="board" class="board real-board"></div>
+
       <div id="dice" class="dice">🎲</div>
+
       <button id="rollBtn" class="primary">انداختن تاس</button>
+
       <button id="finishBtn">پایان نوبت</button>
+
       <p id="gameMessage">بازی آماده است.</p>
     </section>
 
     <footer>© 2026 Sultan Ludo</footer>
+
   </main>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/board.js"></script>
   <script src="/game.js"></script>
 </body>
 </html>
